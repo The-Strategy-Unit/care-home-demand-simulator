@@ -18,10 +18,10 @@ server: shiny
 ```{r setup}
 #| context: setup
 
-# Disable Python detection for publishing
-if (Sys.getenv("RSTUDIO") != "") {
-  Sys.setenv(RETICULATE_PYTHON = "")
-}
+# # Disable Python detection for publishing
+# if (Sys.getenv("RSTUDIO") != "") {
+#   Sys.setenv(RETICULATE_PYTHON = "")
+# }
 
 
 library(shiny)
@@ -38,8 +38,8 @@ library(openxlsx)
 #   use_virtualenv(".venv", required = FALSE)
 # }
 
-use_python(
-  normalizePath(".venv-new/Scripts/python.exe"),
+use_virtualenv(
+  normalizePath(".venv"),
   required = TRUE
 )
 
