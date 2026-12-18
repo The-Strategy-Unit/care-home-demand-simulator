@@ -503,12 +503,12 @@ class Solver(object):
                     for k in a:
                         o[k] = a[k] * b[k]
                     return o
-                elif type(a) is dict and type(b) in [int, float, np.float_]:
+                elif type(a) is dict and type(b) in [int, float, np.float64]:
                     o = dict()
                     for k in a:
                         o[k] = a[k] * b
                     return o
-                elif type(a) in [int, float, np.float_] and type(b) is dict:
+                elif type(a) in [int, float, np.float64] and type(b) is dict:
                     o = dict()
                     for k in b:
                         o[k] = a * b[k]
@@ -526,12 +526,12 @@ class Solver(object):
                     for k in a:
                         o[k] = a[k] / b[k]
                     return o
-                elif type(a) is dict and type(b) in [int, float, np.float_]:
+                elif type(a) is dict and type(b) in [int, float, np.float64]:
                     o = dict()
                     for k in a:
                         o[k] = a[k] / b
                     return o
-                elif type(a) in [int, float, np.float_] and type(b) is dict:
+                elif type(a) in [int, float, np.float64] and type(b) is dict:
                     o = dict()
                     for k in b:
                         o[k] = a / b[k]
@@ -549,12 +549,12 @@ class Solver(object):
                     for k in a:
                         o[k] = a[k] // b[k]
                     return o
-                elif type(a) is dict and type(b) in [int, float, np.float_]:
+                elif type(a) is dict and type(b) in [int, float, np.float64]:
                     o = dict()
                     for k in a:
                         o[k] = a[k] // b
                     return o
-                elif type(a) in [int, float, np.float_] and type(b) is dict:
+                elif type(a) in [int, float, np.float64] and type(b) is dict:
                     o = dict()
                     for k in b:
                         o[k] = a // b[k]
@@ -578,12 +578,12 @@ class Solver(object):
                     for k in a:
                         o[k] = a[k] % b[k]
                     return o
-                elif type(a) is dict and type(b) in [int, float, np.float_]:
+                elif type(a) is dict and type(b) in [int, float, np.float64]:
                     o = dict()
                     for k in a:
                         o[k] = a[k] % b
                     return o
-                elif type(a) in [int, float, np.float_] and type(b) is dict:
+                elif type(a) in [int, float, np.float64] and type(b) is dict:
                     o = dict()
                     for k in b:
                         o[k] = a % b[k]
@@ -1330,7 +1330,7 @@ class sdmodel(object):
                 # read subscritps
                 try:
                     subscripts_root = BeautifulSoup(xmile_content, 'xml').find('dimensions')
-                    dimensions = subscripts_root.findAll('dim')
+                    dimensions = subscripts_root.find_all('dim')
 
                     dims = dict()
                     for dimension in dimensions:
@@ -1339,7 +1339,7 @@ class sdmodel(object):
                             size = dimension.get('size')
                             dims[name] = [str(i) for i in range(1, int(size)+1)]
                         except:
-                            elems = dimension.findAll('elem')
+                            elems = dimension.find_all('elem')
                             elem_names = list()
                             for elem in elems:
                                 elem_names.append(elem.get('name'))
@@ -1350,9 +1350,9 @@ class sdmodel(object):
                 
                 # read variables
                 variables_root = BeautifulSoup(xmile_content, 'xml').find('variables') # omit names in view
-                stocks = variables_root.findAll('stock')
-                flows = variables_root.findAll('flow')
-                auxiliaries = variables_root.findAll('aux')
+                stocks = variables_root.find_all('stock')
+                flows = variables_root.find_all('flow')
+                auxiliaries = variables_root.find_all('aux')
                 
                 # read graph functions
                 def read_graph_func(var):
@@ -1387,7 +1387,7 @@ class sdmodel(object):
                 def subscripted_equation(var):
                     if var.find('dimensions'):
                         self.var_dimensions[self.name_handler(var.get('name'))] = list()
-                        var_dimensions = var.find('dimensions').findAll('dim')
+                        var_dimensions = var.find('dimensions').find_all('dim')
                         # print('Found dimensions {}:'.format(var), var_dimensions)
 
                         var_dims = dict()
@@ -1397,7 +1397,7 @@ class sdmodel(object):
                             var_dims[dim_name] = dims[dim_name]
                         
                         var_subscripted_eqn = dict()
-                        var_elements = var.findAll('element')
+                        var_elements = var.find_all('element')
                         if len(var_elements) != 0:
                             for var_element in var_elements:
 
@@ -1464,8 +1464,8 @@ class sdmodel(object):
                     if stock.find('conveyor'):
                         is_conveyor = True
 
-                    inflows = stock.findAll('inflow')
-                    outflows = stock.findAll('outflow')
+                    inflows = stock.find_all('inflow')
+                    outflows = stock.find_all('outflow')
                     self.add_stock(
                         name, 
                         equation=subscripted_equation(stock), 
@@ -1511,7 +1511,7 @@ class sdmodel(object):
 
     # model building
     def add_stock(self, name, equation, non_negative=True, is_conveyor=False, in_flows=[], out_flows=[]):
-        if type(equation) in [int, float, np.int_, np.float_]:
+        if type(equation) in [int, float, np.int_, np.float64]:
             equation = str(equation)
         self.stock_equations[name] = equation
         self.stock_non_negative[name] = non_negative
@@ -1534,7 +1534,7 @@ class sdmodel(object):
         self.stocks[name] = Stock()
     
     def add_flow(self, name, equation, leak=None, non_negative=False):
-        if type(equation) in [int, float, np.int_, np.float_]:
+        if type(equation) in [int, float, np.int_, np.float64]:
             equation = str(equation)
         self.flow_positivity[name] = non_negative
         if leak:
@@ -1542,14 +1542,14 @@ class sdmodel(object):
         self.flow_equations[name] = equation
     
     def add_aux(self, name, equation):
-        if type(equation) in [int, float, np.int_, np.float_]:
+        if type(equation) in [int, float, np.int_, np.float64]:
             equation = str(equation)
         self.aux_equations[name] = equation
 
     def replace_element_equation(self, name, new_equation):
         if type(new_equation) is str:
             pass
-        elif type(new_equation) in [int, float, np.int_, np.float_]:
+        elif type(new_equation) in [int, float, np.int_, np.float64]:
             new_equation = str(new_equation)
         elif type(new_equation) is DataFeeder:
             pass
@@ -1573,7 +1573,7 @@ class sdmodel(object):
     #         else:
     #             raise Exception('Unable to find Stock {} in the current model.'.format(name))
         
-    #     if type(self.name_space[name]) is dict and type(new_value) in [int, float, np.int_, np.float_]:
+    #     if type(self.name_space[name]) is dict and type(new_value) in [int, float, np.int_, np.float64]:
     #         raise Exception('Unable to overwrite arrayed stock value of {} with {} of type {}'.format(name, new_value, type(new_value)))
         
     #     self.name_space[name] = new_value
@@ -1650,7 +1650,7 @@ class sdmodel(object):
         elif type(equation) is DataFeeder:
             return equation
 
-        elif type(equation) in [str, int, float, np.int_, np.float_]:
+        elif type(equation) in [str, int, float, np.int_, np.float64]:
             parsed_equation = self.parser.parse(equation)
             return parsed_equation
 
